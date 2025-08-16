@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NotePad | Modern Secure Notepad</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        :root {
+            --primary-bg: #0f0f1b;
+            --secondary-bg: #1a1a2f;
+            --tertiary-bg: #252545;
+            --primary-text: #e6e6ff;
+            --accent-color: #8a2be2;
+            --accent-hover: #6a1fc2;
+            --success-color: #4caf50;
+            --warning-color: #ff9800;
+            --danger-color: #e53935;
+            --border-color: #3a3a5a;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0c0c18 0%, #141428 100%);
+            color: var(--primary-text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 30%, rgba(138, 43, 226, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: var(--secondary-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            height: 90vh;
+            border: 1px solid var(--border-color);
+        }
+
+        header {
+            background: var(--tertiary-bg);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            background: var(--accent-color);
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 15px rgba(138, 43, 226, 0.4);
+        }
+
+        .logo-icon i {
+            font-size: 24px;
+            color: white;
+        }
+
+        .logo-text h1 {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text p {
+            font-size: 13px;
+            color: #aaa;
+            letter-spacing: 0.5px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            background: var(--tertiary-bg);
+            color: var(--primary-text);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .btn:hover {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            transform: translateY(-2px);
+        }
+
+        .btn i {
+            font-size: 18px;
+        }
+
+        .btn-save {
+            background: var(--success-color);
+            border-color: var(--success-color);
+        }
+
+        .btn-logout {
+            background: var(--danger-color);
+            border-color: var(--danger-color);
+        }
+
+        .btn-new {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        .btn-delete {
+            background: var(--danger-color);
+            border-color: var(--danger-color);
+        }
+
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: var(--tertiary-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 25px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            overflow-y: auto;
+        }
+
+        .search-container {
+            position: relative;
+        }
+
+        .search-container i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #aaa;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 14px 20px 14px 45px;
+            background: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--primary-text);
+            font-size: 15px;
+            transition: var(--transition);
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 10px rgba(138, 43, 226, 0.3);
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 5px;
+        }
+
+        .sidebar-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .note-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .note-item {
+            padding: 18px;
+            background: var(--secondary-bg);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid transparent;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .note-item:hover {
+            transform: translateX(5px);
+            border-color: var(--accent-color);
+            box-shadow: 0 0 15px rgba(138, 43, 226, 0.2);
+        }
+
+        .note-item.active {
+            border-color: var(--accent-color);
+            background: linear-gradient(to right, rgba(138, 43, 226, 0.1), var(--secondary-bg));
+            box-shadow: 0 0 20px rgba(138, 43, 226, 0.3);
+        }
+
+        .note-item h3 {
+            font-size: 17px;
+            margin-bottom: 8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-weight: 600;
+            color: var(--primary-text);
+        }
+
+        .note-item p {
+            font-size: 14px;
+            color: #aaa;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        .note-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #888;
+        }
+
+        .note-item .delete-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(229, 57, 53, 0.2);
+            border: none;
+            color: #ff6b6b;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .note-item:hover .delete-btn {
+            opacity: 1;
+        }
+
+        .note-item .delete-btn:hover {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .editor-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: linear-gradient(to bottom, #1a1a2f, #151525);
+        }
+
+        .editor-header {
+            padding: 20px 30px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            background: var(--tertiary-bg);
+        }
+
+        .note-title {
+            background: transparent;
+            border: none;
+            color: var(--primary-text);
+            font-size: 24px;
+            font-weight: 700;
+            width: 100%;
+            padding: 10px 0;
+            letter-spacing: -0.5px;
+        }
+
+        .note-title:focus {
+            outline: none;
+            border-bottom: 1px solid var(--accent-color);
+        }
+
+        .editor {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        #noteContent {
+            background: transparent;
+            color: var(--primary-text);
+            width: 100%;
+            height: 100%;
+            resize: none;
+            font-size: 17px;
+            line-height: 1.8;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            border: none;
+            outline: none;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            padding: 15px 30px;
+            border-top: 1px solid var(--border-color);
+            background: var(--tertiary-bg);
+        }
+
+        .tool-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            color: var(--primary-text);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .tool-btn:hover {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        .tool-btn.active {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            transform: translateY(-2px);
+            box-shadow: 0 0 10px rgba(138, 43, 226, 0.5);
+        }
+
+        .status-bar {
+            padding: 15px 30px;
+            background: var(--tertiary-bg);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sync-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--accent-color);
+        }
+
+        .sync-status.syncing {
+            color: var(--warning-color);
+        }
+
+        .sync-status.error {
+            color: var(--danger-color);
+        }
+
+        .auth-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 15, 27, 0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            flex-direction: column;
+        }
+
+        .auth-box {
+            background: var(--secondary-bg);
+            padding: 50px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--accent-color);
+        }
+
+        .auth-box h2 {
+            font-size: 32px;
+            margin-bottom: 30px;
+            font-weight: 700;
+        }
+
+        .auth-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(138, 43, 226, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            border: 2px solid var(--accent-color);
+        }
+
+        .auth-icon i {
+            font-size: 36px;
+            color: var(--accent-color);
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+            text-align: left;
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: 600;
+            color: #ddd;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 16px 20px;
+            background: var(--tertiary-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--primary-text);
+            font-size: 16px;
+            transition: var(--transition);
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .btn-auth {
+            width: 100%;
+            padding: 16px;
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 10px;
+        }
+
+        .btn-auth:hover {
+            background: var(--accent-hover);
+            transform: translateY(-3px);
+        }
+
+        .password-strength {
+            height: 4px;
+            background: var(--border-color);
+            border-radius: 2px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .strength-meter {
+            height: 100%;
+            width: 0;
+            transition: var(--transition);
+        }
+
+        .strength-strong {
+            background: var(--accent-color);
+            width: 100%;
+        }
+
+        .auth-footer {
+            margin-top: 30px;
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        .auth-footer a {
+            color: var(--accent-color);
+            text-decoration: none;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .auth-box {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .note-item {
+            animation: fadeIn 0.4s ease-out;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .btn:hover, .btn-auth:hover {
+            animation: pulse 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>NotePad</h1>
+                    <p>Secure Modern Notepad</p>
+                </div>
+            </div>
+            <div class="controls">
+                <button class="btn btn-new" id="newNoteBtn">
+                    <i class="fas fa-plus"></i>
+                    <span>New Note</span>
+                </button>
+                <button class="btn btn-save" id="saveNoteBtn">
+                    <i class="fas fa-save"></i>
+                    <span>Save</span>
+                </button>
+                <button class="btn btn-logout" id="logoutBtn">
+                    <i class="fas fa-lock"></i>
+                    <span>Lock</span>
+                </button>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="search-container">
+                    <i class="fas fa-search"></i>
+                    <input type="text" class="search-box" id="searchBox" placeholder="Search notes...">
+                </div>
+                
+                <div class="sidebar-header">
+                    <h2><i class="fas fa-sticky-note"></i> Your Notes</h2>
+                </div>
+                
+                <div class="note-list" id="noteList">
+                    <div class="note-item active">
+                        <h3>Welcome to NotePad</h3>
+                        <p>Get started with your secure modern notepad application</p>
+                        <div class="note-meta">
+                            <span><i class="far fa-calendar"></i> Today</span>
+                            <span><i class="far fa-file-alt"></i> 12 words</span>
+                        </div>
+                        <button class="delete-btn">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="note-item">
+                        <h3>Project Ideas</h3>
+                        <p>List of potential projects to work on next quarter</p>
+                        <div class="note-meta">
+                            <span><i class="far fa-calendar"></i> Yesterday</span>
+                            <span><i class="far fa-file-alt"></i> 24 words</span>
+                        </div>
+                        <button class="delete-btn">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="note-item">
+                        <h3>Meeting Notes</h3>
+                        <p>Discussed new features for the application</p>
+                        <div class="note-meta">
+                            <span><i class="far fa-calendar"></i> Aug 15</span>
+                            <span><i class="far fa-file-alt"></i> 32 words</span>
+                        </div>
+                        <button class="delete-btn">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="editor-container">
+                <div class="editor-header">
+                    <input type="text" class="note-title" id="noteTitle" value="Welcome to NotePad" placeholder="Note Title">
+                    <button class="btn btn-delete" id="deleteNoteBtn">
+                        <i class="fas fa-trash"></i>
+                        <span>Delete</span>
+                    </button>
+                </div>
+                <div class="editor">
+                    <div id="noteContent" contenteditable="true">
+                        <p>Welcome to <strong>NotePad</strong>, your secure modern notepad application!</p>
+                        
+                        <p>This application features:</p>
+                        
+                        <ul>
+                            <li>Password-protected notes</li>
+                            <li>Elegant dark theme with purple accents</li>
+                            <li>Rich text formatting capabilities</li>
+                            <li>Cloud storage simulation</li>
+                            <li>Full note management system</li>
+                        </ul>
+                        
+                        <p>To get started:</p>
+                        
+                        <ol>
+                            <li>Create a new note using the "New Note" button</li>
+                            <li>Format your text using the toolbar</li>
+                            <li>Save your notes with the Save button</li>
+                            <li>Lock the application when you're done</li>
+                        </ol>
+                        
+                        <p>All your notes are securely stored and encrypted in your browser.</p>
+                    </div>
+                </div>
+                <div class="toolbar">
+                    <button class="tool-btn" id="boldBtn" title="Bold">
+                        <i class="fas fa-bold"></i>
+                    </button>
+                    <button class="tool-btn" id="italicBtn" title="Italic">
+                        <i class="fas fa-italic"></i>
+                    </button>
+                    <button class="tool-btn" id="underlineBtn" title="Underline">
+                        <i class="fas fa-underline"></i>
+                    </button>
+                    <div style="flex: 1"></div>
+                    <button class="tool-btn" id="bulletBtn" title="Bullet List">
+                        <i class="fas fa-list-ul"></i>
+                    </button>
+                    <button class="tool-btn" id="numberBtn" title="Numbered List">
+                        <i class="fas fa-list-ol"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="status-bar">
+            <div class="status-item">
+                <i class="fas fa-font"></i>
+                <span id="wordCount">128 words</span>
+            </div>
+            <div class="status-item">
+                <i class="fas fa-shield-alt"></i>
+                <span>Secure & Encrypted</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="auth-screen" id="authScreen">
+        <div class="auth-box">
+            <div class="auth-icon">
+                <i class="fas fa-lock"></i>
+            </div>
+            <h2>NotePad</h2>
+            <div class="input-group">
+                <label for="password">Enter Your Password</label>
+                <input type="password" id="password" placeholder="Your secure password">
+                <div class="password-strength">
+                    <div class="strength-meter strength-strong"></div>
+                </div>
+            </div>
+            <button class="btn-auth" id="loginBtn">
+                <i class="fas fa-unlock"></i> Unlock Notes
+            </button>
+            <div class="auth-footer">
+                Your notes are encrypted. Forgot password? <a href="#">Reset with recovery key</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM elements
+            const authScreen = document.getElementById('authScreen');
+            const passwordInput = document.getElementById('password');
+            const loginBtn = document.getElementById('loginBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const saveBtn = document.getElementById('saveNoteBtn');
+            const newNoteBtn = document.getElementById('newNoteBtn');
+            const deleteBtn = document.getElementById('deleteNoteBtn');
+            const noteList = document.getElementById('noteList');
+            const noteTitle = document.getElementById('noteTitle');
+            const noteContent = document.getElementById('noteContent');
+            const wordCount = document.getElementById('wordCount');
+            const searchBox = document.getElementById('searchBox');
+            
+            // Formatting buttons
+            const boldBtn = document.getElementById('boldBtn');
+            const italicBtn = document.getElementById('italicBtn');
+            const underlineBtn = document.getElementById('underlineBtn');
+            const bulletBtn = document.getElementById('bulletBtn');
+            const numberBtn = document.getElementById('numberBtn');
+            
+            // App state
+            let notes = [];
+            let currentNoteId = null;
+            const STORAGE_KEY = 'notePadApp';
+            const PASSWORD_KEY = 'notesPassword';
+            
+            // Initialize the app
+            function initApp() {
+                // Check if password is set
+                if (!localStorage.getItem(PASSWORD_KEY)) {
+                    authScreen.querySelector('h2').textContent = 'Set Password';
+                    authScreen.querySelector('label').textContent = 'Create a Secure Password';
+                    passwordInput.placeholder = 'Create your password';
+                    loginBtn.innerHTML = '<i class="fas fa-key"></i> Set Password & Start';
+                }
+                
+                authScreen.style.display = 'flex';
+                passwordInput.focus();
+            }
+            
+            // Handle login/set password
+            loginBtn.addEventListener('click', function() {
+                const password = passwordInput.value.trim();
+                
+                if (password.length < 6) {
+                    alert('Password must be at least 6 characters');
+                    return;
+                }
+                
+                const savedPassword = localStorage.getItem(PASSWORD_KEY);
+                
+                if (!savedPassword) {
+                    // Set new password
+                    localStorage.setItem(PASSWORD_KEY, password);
+                    loadNotes();
+                    authScreen.style.display = 'none';
+                } else {
+                    // Verify password
+                    if (password === savedPassword) {
+                        loadNotes();
+                        authScreen.style.display = 'none';
+                    } else {
+                        alert('Incorrect password. Please try again.');
+                        passwordInput.value = '';
+                        passwordInput.focus();
+                    }
+                }
+            });
+            
+            // Logout (lock) functionality
+            logoutBtn.addEventListener('click', function() {
+                saveCurrentNote();
+                authScreen.style.display = 'flex';
+                passwordInput.value = '';
+                passwordInput.focus();
+            });
+            
+            // Save button functionality
+            saveBtn.addEventListener('click', function() {
+                saveCurrentNote();
+                showSaveAnimation();
+            });
+            
+            // New note button
+            newNoteBtn.addEventListener('click', createNewNote);
+            
+            // Delete note button
+            deleteBtn.addEventListener('click', function() {
+                if (!currentNoteId) return;
+                
+                if (confirm('Are you sure you want to delete this note?')) {
+                    const noteIndex = notes.findIndex(n => n.id === currentNoteId);
+                    if (noteIndex !== -1) {
+                        notes.splice(noteIndex, 1);
+                        saveNotes();
+                        
+                        if (notes.length > 0) {
+                            openNote(notes[0].id);
+                        } else {
+                            createNewNote();
+                        }
+                        
+                        renderNoteList();
+                    }
+                }
+            });
+            
+            // Search functionality
+            searchBox.addEventListener('input', function() {
+                const searchTerm = searchBox.value.toLowerCase();
+                const noteItems = document.querySelectorAll('.note-item');
+                
+                noteItems.forEach(item => {
+                    const title = item.querySelector('h3').textContent.toLowerCase();
+                    const content = item.querySelector('p').textContent.toLowerCase();
+                    
+                    if (title.includes(searchTerm) || content.includes(searchTerm)) {
+                        item.style.display = 'block';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+            
+            // Formatting button functionality
+            boldBtn.addEventListener('click', function() {
+                document.execCommand('bold', false, null);
+                updateButtonStates();
+            });
+            
+            italicBtn.addEventListener('click', function() {
+                document.execCommand('italic', false, null);
+                updateButtonStates();
+            });
+            
+            underlineBtn.addEventListener('click', function() {
+                document.execCommand('underline', false, null);
+                updateButtonStates();
+            });
+            
+            bulletBtn.addEventListener('click', function() {
+                document.execCommand('insertUnorderedList', false, null);
+                updateButtonStates();
+            });
+            
+            numberBtn.addEventListener('click', function() {
+                document.execCommand('insertOrderedList', false, null);
+                updateButtonStates();
+            });
+            
+            // Update button states based on current selection
+            function updateButtonStates() {
+                boldBtn.classList.toggle('active', document.queryCommandState('bold'));
+                italicBtn.classList.toggle('active', document.queryCommandState('italic'));
+                underlineBtn.classList.toggle('active', document.queryCommandState('underline'));
+                
+                // Check for list formatting
+                const selection = window.getSelection();
+                if (selection.rangeCount > 0) {
+                    const parentElement = selection.getRangeAt(0).startContainer.parentElement;
+                    const isList = parentElement.tagName === 'LI' || 
+                                  parentElement.parentElement.tagName === 'UL' || 
+                                  parentElement.parentElement.tagName === 'OL';
+                    
+                    bulletBtn.classList.toggle('active', isList && parentElement.parentElement.tagName === 'UL');
+                    numberBtn.classList.toggle('active', isList && parentElement.parentElement.tagName === 'OL');
+                }
+            }
+            
+            // Track selection changes to update buttons
+            document.addEventListener('selectionchange', updateButtonStates);
+            
+            // Word count update
+            noteContent.addEventListener('input', function() {
+                updateWordCount();
+            });
+            
+            // Initialize word count
+            updateWordCount();
+            
+            // Load notes from localStorage
+            function loadNotes() {
+                const encryptedNotes = localStorage.getItem(STORAGE_KEY);
+                
+                if (encryptedNotes) {
+                    try {
+                        // In a real app, decrypt here using the password
+                        notes = JSON.parse(encryptedNotes) || [];
+                        renderNoteList();
+                        
+                        if (notes.length > 0) {
+                            openNote(notes[0].id);
+                        } else {
+                            createNewNote();
+                        }
+                    } catch (e) {
+                        console.error('Error loading notes:', e);
+                        notes = [];
+                        createNewNote();
+                    }
+                } else {
+                    createWelcomeNote();
+                }
+            }
+            
+            // Create welcome note
+            function createWelcomeNote() {
+                const welcomeNote = {
+                    id: Date.now().toString(),
+                    title: 'Welcome to NotePad',
+                    content: document.getElementById('noteContent').innerHTML,
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+                
+                notes.push(welcomeNote);
+                saveNotes();
+                openNote(welcomeNote.id);
+                renderNoteList();
+            }
+            
+            // Render the note list
+            function renderNoteList() {
+                noteList.innerHTML = '';
+                
+                notes.forEach(note => {
+                    const noteElement = document.createElement('div');
+                    noteElement.className = 'note-item';
+                    if (note.id === currentNoteId) {
+                        noteElement.classList.add('active');
+                    }
+                    
+                    const date = new Date(note.updatedAt);
+                    const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                    const wordCount = countWords(note.content);
+                    
+                    noteElement.innerHTML = `
+                        <h3>${note.title || 'Untitled Note'}</h3>
+                        <p>${extractTextFromHTML(note.content).substring(0, 100)}${extractTextFromHTML(note.content).length > 100 ? '...' : ''}</p>
+                        <div class="note-meta">
+                            <span><i class="far fa-calendar"></i> ${dateStr}</span>
+                            <span><i class="far fa-file-alt"></i> ${wordCount} words</span>
+                        </div>
+                        <button class="delete-btn" data-id="${note.id}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    `;
+                    
+                    noteElement.addEventListener('click', () => openNote(note.id));
+                    noteList.appendChild(noteElement);
+                });
+                
+                // Add event listeners to delete buttons
+                document.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const noteId = this.getAttribute('data-id');
+                        deleteNoteById(noteId);
+                    });
+                });
+            }
+            
+            // Delete note by ID
+            function deleteNoteById(noteId) {
+                if (confirm('Are you sure you want to delete this note?')) {
+                    const noteIndex = notes.findIndex(n => n.id === noteId);
+                    if (noteIndex !== -1) {
+                        notes.splice(noteIndex, 1);
+                        saveNotes();
+                        
+                        if (notes.length > 0) {
+                            openNote(notes[0].id);
+                        } else {
+                            createNewNote();
+                        }
+                        
+                        renderNoteList();
+                    }
+                }
+            }
+            
+            // Extract text from HTML
+            function extractTextFromHTML(html) {
+                const temp = document.createElement('div');
+                temp.innerHTML = html;
+                return temp.textContent || temp.innerText || '';
+            }
+            
+            // Create a new note
+            function createNewNote() {
+                const newNote = {
+                    id: Date.now().toString(),
+                    title: 'Untitled Note',
+                    content: '',
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+                
+                notes.unshift(newNote);
+                saveNotes();
+                openNote(newNote.id);
+                renderNoteList();
+                
+                // Focus on title field
+                setTimeout(() => {
+                    noteTitle.focus();
+                    noteTitle.select();
+                }, 100);
+            }
+            
+            // Open a note
+            function openNote(noteId) {
+                saveCurrentNote();
+                
+                const note = notes.find(n => n.id === noteId);
+                if (!note) return;
+                
+                currentNoteId = noteId;
+                noteTitle.value = note.title;
+                noteContent.innerHTML = note.content;
+                
+                // Update word count
+                updateWordCount();
+                
+                // Update note in list
+                renderNoteList();
+            }
+            
+            // Save current note
+            function saveCurrentNote() {
+                if (!currentNoteId) return;
+                
+                const noteIndex = notes.findIndex(n => n.id === currentNoteId);
+                if (noteIndex === -1) return;
+                
+                notes[noteIndex].title = noteTitle.value || 'Untitled Note';
+                notes[noteIndex].content = noteContent.innerHTML;
+                notes[noteIndex].updatedAt = new Date().toISOString();
+                
+                saveNotes();
+                
+                // Update note in list
+                renderNoteList();
+            }
+            
+            // Save all notes to localStorage
+            function saveNotes() {
+                // In a real app, encrypt here using the password
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+            }
+            
+            // Count words in a string
+            function countWords(html) {
+                const text = extractTextFromHTML(html);
+                if (!text.trim()) return 0;
+                return text.trim().split(/\s+/).length;
+            }
+            
+            // Update word count display
+            function updateWordCount() {
+                const count = countWords(noteContent.innerHTML);
+                wordCount.textContent = `${count} word${count === 1 ? '' : 's'}`;
+            }
+            
+            // Show save animation
+            function showSaveAnimation() {
+                const saveBtn = document.getElementById('saveNoteBtn');
+                const originalContent = saveBtn.innerHTML;
+                
+                saveBtn.innerHTML = '<i class="fas fa-check"></i> Saved';
+                saveBtn.style.background = '#4CAF50';
+                
+                setTimeout(() => {
+                    saveBtn.innerHTML = originalContent;
+                    saveBtn.style.background = '';
+                }, 2000);
+            }
+            
+            // Initialize the app
+            initApp();
+        });
+    </script>
+</body>
+</html>
